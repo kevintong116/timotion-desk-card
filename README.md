@@ -2,7 +2,7 @@
 
 Forked from [megadesk-card](https://github.com/D3SOX/megadesk-card) by [@D3SOX](https://github.com/D3SOX), originally based on [linak-desk-card](https://github.com/IhorSyerkov/linak-desk-card) by [@IhorSyerkov](https://github.com/IhorSyerkov).
 
-[![hacs][hacs-image]][hacs-url]
+[![Home Assistant Marketplace][marketplace-image]][marketplace-url]
 
 > [Home Assistant][home-assistant] Lovelace Card for controlling standing desks powered by TiMOTION controllers.
 
@@ -15,17 +15,24 @@ Designed to work with [ESPHome TiMOTION Desk Controller](https://github.com/kevi
 
 ## Installation
 
-This card can be installed via [HACS][hacs] as a custom repository.
+This card can be installed via the built-in [Home Assistant Marketplace][marketplace-url] as a custom repository.
 
-### Install via HACS (recommended)
+### Install via Home Assistant Marketplace (recommended, Home Assistant 2026.11+)
 
-1. In Home Assistant, go to **HACS** → three-dot menu → **Custom repositories**
-2. Add repository URL: `https://github.com/kevintong116/timotion-desk-card`
-3. Set Type / Category: `Dashboard` (or `Lovelace`)
-4. Search for **TiMOTION Desk Card** in HACS and download/install it
-5. Verify the resource was added under **Settings** → **Dashboards** → **Resources** (if not, add it manually):
-   - URL: `/hacsfiles/timotion-desk-card/timotion-desk-card.js`
-   - Type: `JavaScript module`
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=kevintong116&repository=timotion-desk-card&category=plugin)
+
+Or add it manually in Home Assistant:
+
+1. Go to **Settings** → **Marketplace**
+2. Select **Add from link** in the upper-right corner (connect GitHub if prompted)
+3. Enter `https://github.com/kevintong116/timotion-desk-card` (or `kevintong116/timotion-desk-card`) and select **Add** (if prompted for type, choose **Dashboard**)
+4. Open **TiMOTION Desk Card**, select **Install**, and reload your browser
+5. The Marketplace automatically registers `/local/community/timotion-desk-card/timotion-desk-card.js` as a JavaScript module resource (if you manage dashboard resources in YAML mode, add it manually)
+
+### Older Home Assistant versions (2026.10 and earlier, HACS)
+
+1. In Home Assistant, go to **HACS** → three-dot menu → **Custom repositories**, add `https://github.com/kevintong116/timotion-desk-card` with category **Dashboard** (or **Lovelace**), then install **TiMOTION Desk Card**
+2. Verify the resource `/hacsfiles/timotion-desk-card/timotion-desk-card.js` (`JavaScript module`) is registered under **Settings** → **Dashboards** → **Resources**
 
 ### Manual installation (alternative)
 
@@ -147,7 +154,6 @@ yarn run check   # runs typecheck, eslint, vitest, and rollup build
 MIT ©
 
 [home-assistant]: https://www.home-assistant.io/
-[hacs]: https://hacs.xyz
-[hacs-url]: https://github.com/hacs/integration
-[hacs-image]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=flat-square
+[marketplace-url]: https://www.home-assistant.io/integrations/marketplace/
+[marketplace-image]: https://img.shields.io/badge/Home%20Assistant-Marketplace-03A9F4.svg?style=flat-square
 [card-mod]: https://github.com/thomasloven/lovelace-card-mod
