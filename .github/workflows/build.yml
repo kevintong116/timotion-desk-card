@@ -1,14 +1,23 @@
 name: Build
+
 on:
+  push:
+    branches:
+      - master
+      - main
   pull_request:
+
 jobs:
   build:
-    name: Test build
+    name: Typecheck, lint, test, and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build
-        run: |
-          npm install
-          npm run lint
-          npm run build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'yarn'
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: Check and build
+        run: yarn run check

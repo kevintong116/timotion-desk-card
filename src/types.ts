@@ -1,68 +1,78 @@
-import { LovelaceCard, LovelaceCardConfig, LovelaceCardEditor } from 'custom-card-helpers';
+export interface HassEntity {
+  entity_id: string;
+  state: string;
+  attributes: Record<string, unknown>;
+  last_changed?: string;
+  last_updated?: string;
+}
 
-declare global {
-  interface HTMLElementTagNameMap {
-    'megadesk-card-editor': LovelaceCardEditor;
-    'hui-error-card': LovelaceCard;
-  }
-  interface Window {
-    customCards?: CustomCardInfo[];
-  }
+export interface HomeAssistant {
+  states: Record<string, HassEntity>;
+  callService(domain: string, service: string, serviceData?: Record<string, unknown>): Promise<unknown>;
+  language?: string;
+  locale?: {
+    language: string;
+  };
+}
+
+export interface LovelaceCardConfig {
+  type: string;
+  [key: string]: unknown;
+}
+
+export interface LovelaceCardEditor extends HTMLElement {
+  hass?: HomeAssistant;
+  setConfig(config: TimotionDeskCardConfig): void;
+}
+
+export interface LovelaceGridOptions {
+  columns?: number | 'full';
+  rows?: number | 'auto';
+  min_columns?: number;
+  max_columns?: number;
+  min_rows?: number;
+  max_rows?: number;
 }
 
 export interface CustomCardInfo {
   type: string;
-  description: string;
   name: string;
+  description: string;
   preview?: boolean;
+  documentationURL?: string;
 }
 
 export interface PresetConfig {
-  target: number;
   label: string;
+  target: number;
 }
 
-export interface MegadeskCardConfig extends LovelaceCardConfig {
+export interface TimotionDeskCardConfig extends LovelaceCardConfig {
   name?: string;
   desk: string;
-  moving_sensor?: string;
   height_sensor: string;
+  min_height_sensor?: string;
+  max_height_sensor?: string;
   height_number_entity?: string;
   connection_sensor?: string;
-  max_height?: number;
+  moving_sensor?: string;
   min_height?: number;
+  max_height?: number;
   presets?: PresetConfig[];
 }
 
-// Event types for better type safety
-export interface ConfigChangedEvent extends CustomEvent {
-  detail: {
-    config: MegadeskCardConfig;
-  };
+declare global {
+  interface HTMLElementTagNameMap {
+    'timotion-desk-card': HTMLElement;
+    'timotion-desk-card-editor': LovelaceCardEditor;
+  }
+
+  interface Window {
+    customCards?: CustomCardInfo[];
+    loadCardHelpers?: () => Promise<unknown>;
+  }
 }
 
-export interface ValueChangedEvent extends CustomEvent {
-  detail: {
-    value: string | number;
-  };
-  target: HTMLElement & {
-    configValue?: string;
-    configType?: string;
-    value: string;
-  };
-}
-
-export interface PresetChangedEvent extends CustomEvent {
-  target: HTMLElement & {
-    configType?: string;
-    value: string;
-    presetIndex: number;
-    presetValue: string;
-  };
-}
-
-// Constants
-export const DEFAULT_MIN_HEIGHT = 58.42;
-export const DEFAULT_MAX_HEIGHT = 119.38;
-export const MOVEMENT_COMMAND_INTERVAL = 100;
-export const MOVEMENT_INITIAL_DELAY = 500;
+export const DEFAULT_MIN_HEIGHT = 66.0;
+export const DEFAULT_MAX_HEIGHT = 130.0;
+export const PRESET_MATCH_TOLERANCE = 0.5;

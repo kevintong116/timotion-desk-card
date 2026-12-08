@@ -1,5 +1,6 @@
 {
-    "name": "Megadesk Card",
-    "content_in_root": false,
-    "filename": "megadesk-card.js"
+  "name": "TiMOTION Desk Card",
+  "content_in_root": false,
+  "filename": "timotion-desk-card.js",
+  "render_readme": true
 }

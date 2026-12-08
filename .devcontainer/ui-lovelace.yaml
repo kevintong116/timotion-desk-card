@@ -1,9 +1,18 @@
 resources:
-  - url: http://127.0.0.1:5000/linak-desk-card.js
+  - url: http://127.0.0.1:5000/timotion-desk-card.js
     type: module
 views:
   - cards:
-      - type: custom:linak-desk-card
-        name: LinakDesk Card Development
-        entity: cover.desk
-        test_gui: true
+      - type: custom:timotion-desk-card
+        name: TiMOTION Desk Card Development
+        desk: cover.standing_desk
+        height_sensor: sensor.desk_height
+        min_height_sensor: sensor.desk_height_minimum
+        max_height_sensor: sensor.desk_height_maximum
+        connection_sensor: binary_sensor.desk_connection
+        moving_sensor: binary_sensor.desk_moving
+        presets:
+          - label: Standing
+            target: 108.5
+          - label: Sitting
+            target: 76.2
