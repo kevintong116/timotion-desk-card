@@ -323,6 +323,58 @@ describe('TimotionDeskCard', () => {
     });
   });
 
+  it('clamps out-of-range preset targets to active min/max limits instead of dropping them', async () => {
+    const callService = vi.fn().mockResolvedValue(undefined);
+    const hass = makeHass(
+      {
+        'sensor.desk_height': makeEntity('sensor.desk_height', '80.0'),
+        'sensor.desk_height_minimum': makeEntity('sensor.desk_height_minimum', '66.5'),
+        'sensor.desk_height_maximum': makeEntity('sensor.desk_height_maximum', '130.0'),
+      },
+      callService,
+    );
+    const card = await mountCard(
+      makeConfig({
+        presets: [
+          { label: 'Low', target: 66.4 },
+          { label: 'High', target: 131.0 },
+        ],
+      }),
+      hass,
+    );
+
+    const presetButtons = card.shadowRoot?.querySelectorAll<HTMLButtonElement>('.preset-button');
+    expect(presetButtons?.length).toBe(2);
+
+    // 66.4 below min 66.5 clamps to 66.5 -> position 0
+    presetButtons![0].click();
+    expect(callService).toHaveBeenLastCalledWith('cover', 'set_cover_position', {
+      entity_id: 'cover.standing_desk',
+      position: 0,
+    });
+
+    // 131.0 above max 130.0 clamps to 130.0 -> position 100
+    presetButtons![1].click();
+    expect(callService).toHaveBeenLastCalledWith('cover', 'set_cover_position', {
+      entity_id: 'cover.standing_desk',
+      position: 100,
+    });
+
+    // With height_number_entity configured, clamps target to 66.5
+    card.setConfig(
+      makeConfig({
+        height_number_entity: 'number.desk_height_cm',
+        presets: [{ label: 'Low', target: 66.4 }],
+      }),
+    );
+    await card.updateComplete;
+    card.shadowRoot?.querySelectorAll<HTMLButtonElement>('.preset-button')[0].click();
+    expect(callService).toHaveBeenLastCalledWith('number', 'set_value', {
+      entity_id: 'number.desk_height_cm',
+      value: 66.5,
+    });
+  });
+
   it('renders localized disconnected state when connection_sensor is off', async () => {
     const hass = makeHass({
       'binary_sensor.desk_connection': makeEntity('binary_sensor.desk_connection', 'off'),

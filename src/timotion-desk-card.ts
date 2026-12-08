@@ -396,16 +396,21 @@ export class TimotionDeskCard extends LitElement {
     const minHeight = this.minHeight;
     const maxHeight = this.maxHeight;
 
-    if (maxHeight <= minHeight || target < minHeight || target > maxHeight) {
-      console.warn(`Preset target ${target} is outside valid range [${minHeight}, ${maxHeight}]`);
+    if (maxHeight <= minHeight) {
+      console.warn(`Invalid height range [${minHeight}, ${maxHeight}]`);
       return;
+    }
+
+    const clampedTarget = Math.max(minHeight, Math.min(maxHeight, target));
+    if (clampedTarget !== target) {
+      console.warn(`Preset target ${target} is outside [${minHeight}, ${maxHeight}], clamping to ${clampedTarget}`);
     }
 
     if (this.config.height_number_entity) {
       this.hass
         .callService('number', 'set_value', {
           entity_id: this.config.height_number_entity,
-          value: target,
+          value: Math.round(clampedTarget * 10) / 10,
         })
         .catch((error: unknown) => {
           console.error('Failed to set height number entity:', error);
@@ -415,7 +420,7 @@ export class TimotionDeskCard extends LitElement {
 
     const positionInPercent = Math.max(
       0,
-      Math.min(100, Math.round(((target - minHeight) / (maxHeight - minHeight)) * 100)),
+      Math.min(100, Math.round(((clampedTarget - minHeight) / (maxHeight - minHeight)) * 100)),
     );
     this.callCoverService('set_cover_position', { position: positionInPercent });
   }

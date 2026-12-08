@@ -171,13 +171,15 @@ export class TimotionDeskCardEditor extends LitElement implements LovelaceCardEd
 
   private _computeHelper = (schema: HaFormSchema): string | undefined => {
     const lang = this.language;
-    if (schema.name === 'min_height') {
-      return localize('editor.min_height_helper', '', '', lang);
-    }
-    if (schema.name === 'max_height') {
-      return localize('editor.max_height_helper', '', '', lang);
-    }
-    return undefined;
+    const helperMap: Record<string, string> = {
+      min_height: 'editor.min_height_helper',
+      max_height: 'editor.max_height_helper',
+      min_height_sensor: 'editor.min_height_sensor_helper',
+      max_height_sensor: 'editor.max_height_sensor_helper',
+      height_number_entity: 'editor.height_number_entity_helper',
+    };
+    const translationKey = helperMap[schema.name];
+    return translationKey ? localize(translationKey, '', '', lang) : undefined;
   };
 
   private _formValueChanged(event: CustomEvent<{ value: Record<string, unknown> }>): void {
