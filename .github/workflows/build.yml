@@ -21,3 +21,5 @@ jobs:
         run: yarn install --frozen-lockfile
       - name: Check and build
         run: yarn run check
+      - name: Verify committed dist bundle is up to date
+        run: git diff --exit-code dist/timotion-desk-card.js
