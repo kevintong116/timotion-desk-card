@@ -1,26 +1,40 @@
 {
   "common": {
     "version": "Version",
-    "name":"Megadesk Card",
-    "description": "Card for controlling Megadesk table height",
+    "name": "TiMOTION Desk Card",
+    "description": "Card for controlling TiMOTION standing desk height",
     "invalid_configuration": "Invalid configuration",
     "desk_and_height_required": "Desk and height sensor are required",
-    "min_and_max_height_required": "`min_height` and `max_height` settings are required"
-  },
-  "editor": {
-    "name": "Name (Optional)",
-    "desk":"Desk Entity (Required)",
-    "height_sensor":"Height Sensor (Required)",
-    "height_number_entity":"Height Number Entity (Optional)",
-    "connection_sensor":"Connection Sensor (Optional)",
-    "moving_sensor":"Moving Sensor (Optional)",
-    "min_height":"Min Height (Optional)",
-    "max_height":"Max Height (Optional)",
-    "presets":"Presets",
-    "none":"None"
+    "min_less_than_max": "`min_height` must be less than `max_height`"
   },
   "status": {
     "connected": "Connected",
-    "disconnected": "Disconnected"
+    "disconnected": "Disconnected",
+    "not_connected": "Desk not connected"
+  },
+  "controls": {
+    "move_up": "Move desk up",
+    "move_down": "Move desk down",
+    "stop": "Stop desk movement"
+  },
+  "editor": {
+    "name": "Name (Optional)",
+    "desk": "Desk Entity (Required)",
+    "height_sensor": "Height Sensor (Required)",
+    "min_height_sensor": "Min Height Sensor (Optional)",
+    "max_height_sensor": "Max Height Sensor (Optional)",
+    "height_number_entity": "Height Number Entity (Optional)",
+    "connection_sensor": "Connection Sensor (Optional)",
+    "moving_sensor": "Moving Sensor (Optional)",
+    "min_height": "Min Height (Optional)",
+    "max_height": "Max Height (Optional)",
+    "min_height_helper": "Fallback minimum height in cm (default: 66.0) when no min height sensor is configured.",
+    "max_height_helper": "Fallback maximum height in cm (default: 130.0) when no max height sensor is configured.",
+    "presets": "Presets",
+    "preset_label": "Label",
+    "preset_height": "Height (cm)",
+    "add_preset": "Add Preset",
+    "remove_preset": "Remove preset",
+    "default_preset_name": "Preset {index}"
   }
 }

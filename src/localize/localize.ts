@@ -1,27 +1,42 @@
-import * as en from './languages/en.json';
+import en from './languages/en.json';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const languages: any = {
+type TranslationDictionary = Record<string, unknown>;
+
+const languages: Record<string, TranslationDictionary> = {
   en,
 };
 
-export function localize(string: string, search = '', replace = ''): string {
-  const lang = (localStorage.getItem('selectedLanguage') || 'en').replace(/['"]+/g, '').replace('-', '_');
-
-  let translated: string;
-
-  try {
-    translated = string.split('.').reduce((o, i) => o[i], languages[lang]);
-  } catch (e) {
-    translated = string.split('.').reduce((o, i) => o[i], languages['en']);
+function resolveTranslation(dictionary: TranslationDictionary | undefined, key: string): string | undefined {
+  if (!dictionary) {
+    return undefined;
   }
 
-  if (translated === undefined) {
-    translated = string.split('.').reduce((o, i) => o[i], languages['en']);
+  let current: unknown = dictionary;
+  for (const part of key.split('.')) {
+    if (typeof current !== 'object' || current === null || !(part in current)) {
+      return undefined;
+    }
+    current = (current as Record<string, unknown>)[part];
   }
+
+  return typeof current === 'string' ? current : undefined;
+}
+
+export function localize(key: string, search = '', replace = '', language?: string): string {
+  const storedLang = typeof localStorage !== 'undefined' ? localStorage.getItem('selectedLanguage') : null;
+  const rawLang = language || storedLang || 'en';
+  const normalizedLang = rawLang.replace(/['"]+/g, '').replace('-', '_');
+  const shortLang = normalizedLang.split('_')[0];
+
+  let translated =
+    resolveTranslation(languages[normalizedLang], key) ??
+    resolveTranslation(languages[shortLang], key) ??
+    resolveTranslation(languages.en, key) ??
+    key;
 
   if (search !== '' && replace !== '') {
     translated = translated.replace(search, replace);
   }
+
   return translated;
 }

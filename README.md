@@ -1,56 +1,63 @@
-# Megadesk Card
+# TiMOTION Desk Card
 
-Based on [linak-desk-card](https://github.com/IhorSyerkov/linak-desk-card) by [@IhorSyerkov](https://github.com/IhorSyerkov)
+Forked from [megadesk-card](https://github.com/D3SOX/megadesk-card) by [@D3SOX](https://github.com/D3SOX), originally based on [linak-desk-card](https://github.com/IhorSyerkov/linak-desk-card) by [@IhorSyerkov](https://github.com/IhorSyerkov).
 
-[![hacs][hacs-image]][hacs-url]
+[![Home Assistant Marketplace][marketplace-image]][marketplace-url]
 
-> [Home Assistant][home-assistant] Lovelace Card for controlling desks based on megadesk controller.
+> [Home Assistant][home-assistant] Lovelace Card for controlling standing desks powered by TiMOTION controllers.
 
-![megadesk-card_preview](https://github.com/user-attachments/assets/9523ef07-121e-478a-bd10-3948bbca4054)
+![timotion-desk-card_preview](https://github.com/user-attachments/assets/9523ef07-121e-478a-bd10-3948bbca4054)
 
-Designed to work with [Megadesk Companion](https://github.com/gcormier/megadesk_companion/)
+Designed to work with [ESPHome TiMOTION Desk Controller](https://github.com/kevintong116/esphome-timotion-desk-controller).
 
 > [!TIP]
-> I provide an [enhanced ESPHome configuration](https://github.com/D3SOX/megadesk/blob/master/esphome%2Fmegadesk-companion-enhanced.yaml)
->
-> I did not test it again with the stock config. Please open an issue if it doesn't work.
+> Check out [esphome-timotion-desk-controller.yaml](https://github.com/kevintong116/esphome-timotion-desk-controller/blob/main/esphome-timotion-desk-controller.yaml) for the matching ESPHome configuration (including current height, dynamic min/max height limits, connection status, and moving status sensors).
 
 ## Installation
 
-This card is not yet available in the [HACS][hacs] default store, but you can install it via HACS as a custom repository.
+This card can be installed via the built-in [Home Assistant Marketplace][marketplace-url] as a custom repository.
 
-### Install via HACS (recommended)
+### Install via Home Assistant Marketplace (recommended, Home Assistant 2026.11+)
 
-1. In Home Assistant, go to HACS → three‑dot menu → Custom repositories
-2. Add repository URL: `https://github.com/D3SOX/megadesk-card`
-3. Set Category: `Dashboard (plugin)`
-4. Search for "Megadesk Card" under HACS → Frontend and install
-5. The resource should be added automatically. If not, add it manually: `Settings` → `Dashboards` → `Resources` → `Add resource`
-   - URL: `/hacsfiles/megadesk-card/megadesk-card.js`
-   - Type: `JavaScript module`
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=kevintong116&repository=timotion-desk-card&category=plugin)
+
+Or add it manually in Home Assistant:
+
+1. Go to **Settings** → **Marketplace**
+2. Select **Add from link** in the upper-right corner (connect GitHub if prompted)
+3. Enter `https://github.com/kevintong116/timotion-desk-card` (or `kevintong116/timotion-desk-card`) and select **Add** (if prompted for type, choose **Dashboard**)
+4. Open **TiMOTION Desk Card**, select **Install**, and reload your browser
+5. The Marketplace automatically registers `/local/community/timotion-desk-card/timotion-desk-card.js` as a JavaScript module resource (if you manage dashboard resources in YAML mode, add it manually)
+
+### Older Home Assistant versions (2026.10 and earlier, HACS)
+
+1. In Home Assistant, go to **HACS** → three-dot menu → **Custom repositories**, add `https://github.com/kevintong116/timotion-desk-card` with category **Dashboard** (or **Lovelace**), then install **TiMOTION Desk Card**
+2. Verify the resource `/hacsfiles/timotion-desk-card/timotion-desk-card.js` (`JavaScript module`) is registered under **Settings** → **Dashboards** → **Resources**
 
 ### Manual installation (alternative)
 
-1. Download `megadesk-card.js` from [Releases](https://github.com/D3SOX/megadesk-card/releases)
-2. Copy it to `www/community/megadesk-card/megadesk-card.js` in your Home Assistant config folder
-3. Add a Lovelace resource: `Settings` → `Dashboards` → `Resources` → `Add resource`
-   - URL: `/local/community/megadesk-card/megadesk-card.js`
+1. Download `timotion-desk-card.js` from [Releases](https://github.com/kevintong116/timotion-desk-card/releases)
+2. Copy it to `www/community/timotion-desk-card/timotion-desk-card.js` in your Home Assistant config folder
+3. Add a Lovelace resource under **Settings** → **Dashboards** → **Resources** → **Add resource**:
+   - URL: `/local/community/timotion-desk-card/timotion-desk-card.js`
    - Type: `JavaScript module`
 
 ## Configuration
 
-This is an example config using the default entity IDs from [my ESPHome config](https://github.com/D3SOX/megadesk/blob/master/esphome%2Fmegadesk-companion-enhanced.yaml). You might wanna check if out to get the most functionality out of this
+Example configuration using the default entity IDs from [esphome-timotion-desk-controller](https://github.com/kevintong116/esphome-timotion-desk-controller/blob/main/esphome-timotion-desk-controller.yaml):
 
 ```yaml
-type: 'custom:megadesk-card'
-name: 'Megadesk Controller'
-desk: cover.megadesk_controls
-height_sensor: sensor.megadesk_current_height
-height_number_entity: number.megadesk_height_cm  # Optional - for direct height control
-connection_sensor: binary_sensor.megadesk_in_network  # Optional - for connection status (For example with the Ping integration)
-moving_sensor: binary_sensor.megadesk_moving  # Optional
-min_height: 58.42  # Optional, default: 58.42
-max_height: 119.38  # Optional, default: 119.38
+type: custom:timotion-desk-card
+name: Standing Desk
+desk: cover.standing_desk
+height_sensor: sensor.desk_height
+min_height_sensor: sensor.desk_height_minimum  # Optional - dynamic min height reported by controller
+max_height_sensor: sensor.desk_height_maximum  # Optional - dynamic max height reported by controller
+connection_sensor: binary_sensor.desk_connection  # Optional - Bluetooth connection indicator
+moving_sensor: binary_sensor.desk_moving  # Optional - live moving state
+# height_number_entity: number.desk_height_cm  # Optional - for direct height control via number entity
+min_height: 66.0  # Optional fallback when min_height_sensor is not set, default: 66.0
+max_height: 130.0  # Optional fallback when max_height_sensor is not set, default: 130.0
 presets:
   - label: Standing
     target: 108.5
@@ -60,46 +67,50 @@ presets:
 
 ## Features
 
-- **Continuous Movement**: Hold the up/down buttons for continuous desk movement - no need to repeatedly press buttons
-- **Direct Height Control**: Optionally use a number entity for precise height control via presets
-- **Visual Height Display**: Real-time height display with animated desk visualization
-- **Preset Buttons**: Quick access to your favorite desk positions
-- **Touch & Mouse Support**: Works with both touch devices and desktop browsers
+- **Press-and-Hold Movement**: Press and hold Up/Down (pointer, touch, or keyboard) to move continuously without flooding ESPHome cover commands; releasing immediately sends `stop_cover`
+- **Stop Control While Moving**: Displays a stop button whenever the desk is moving automatically (such as traveling to a preset) so you can halt motion at any time
+- **Dynamic Height Limits**: Reads live `min_height_sensor` and `max_height_sensor` values from the TiMOTION controller, with configurable static fallbacks
+- **Visual Height Display**: Real-time height readout and animated desk visualization
+- **Active Preset Highlighting**: Quick-access preset buttons automatically highlight when the desk is within `0.5` cm of the preset height
+- **Modern Visual Card Editor**: Uses native Home Assistant `ha-form` entity/number selectors and a preset editor
+- **Sections & Masonry Support**: Implements `getGridOptions()` and `getCardSize()` for Home Assistant dashboards
 
 ## Options
 
-| Name               | Type    | Requirement  | Description                                 | Default             |
-| ------------------ | ------- | ------------ | ------------------------------------------- | ------------------- |
-| `type`             | `string`| **Required** | `custom:megadesk-card`                      |                     |
-| `name`             | `string`| **Optional** | Card name                                   | `` .                |
-| `desk`             | `string`| **Required** | Home Assistant entity ID (cover).           | `none`              |
-| `height_sensor`    | `string`| **Required** | Home Assistant entity ID (sensor) - absolute height in cm. | `none`              |
-| `height_number_entity` | `string`| **Optional** | Home Assistant number entity ID for direct height control. | `none`              |
-| `connection_sensor`    | `string`| **Optional** | Home Assistant entity ID (binary_sensor) for connection status. If provided, the card will show a connection indicator and display an error if the desk is not connected. | `none`              |
-| `moving_sensor`    | `string`| **Optional** | Home Assistant entity ID (binary_sensor).   | `none`              |
-| `min_height`       | `number`| **Optional** | Desk height in minimum position (cm).       | `58.42`             |
-| `max_height`       | `number`| **Optional** | Desk height in maximum position (cm).       | `119.38`            |
-| `presets`          | `Array` | **Optional** | Predefined presets                          | `[]`                |
+| Name                   | Type     | Requirement  | Description                                                                                                                | Default |
+| ---------------------- | -------- | ------------ | -------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `type`                 | `string` | **Required** | `custom:timotion-desk-card`                                                                                                |         |
+| `name`                 | `string` | **Optional** | Card header title                                                                                                          | `none`  |
+| `desk`                 | `string` | **Required** | Home Assistant `cover` entity ID                                                                                           | `none`  |
+| `height_sensor`        | `string` | **Required** | Home Assistant `sensor` entity ID reporting absolute height (e.g. `cm`)                                                    | `none`  |
+| `min_height_sensor`    | `string` | **Optional** | Home Assistant `sensor` entity ID reporting dynamic minimum height                                                         | `none`  |
+| `max_height_sensor`    | `string` | **Optional** | Home Assistant `sensor` entity ID reporting dynamic maximum height                                                         | `none`  |
+| `height_number_entity` | `string` | **Optional** | Home Assistant `number` entity ID for direct height preset control                                                         | `none`  |
+| `connection_sensor`    | `string` | **Optional** | Home Assistant `binary_sensor` entity ID for connection status; displays status indicator and error when disconnected       | `none`  |
+| `moving_sensor`        | `string` | **Optional** | Home Assistant `binary_sensor` entity ID indicating whether the desk is currently moving                                   | `none`  |
+| `min_height`           | `number` | **Optional** | Fallback minimum desk height in cm (used when `min_height_sensor` is unset or unavailable)                                 | `66.0`  |
+| `max_height`           | `number` | **Optional** | Fallback maximum desk height in cm (used when `max_height_sensor` is unset or unavailable)                                 | `130.0` |
+| `presets`              | `Array`  | **Optional** | Predefined height presets                                                                                                  | `[]`    |
 
 ### `preset` object
 
-| Name        |   Type   | Description             |
-| ----------- | :------: | ----------------------- |
-| `label`     | `string` | Preset label.           |
-| `target`    | `number` | Absolute height in cm   |
+| Name     | Type     | Description           |
+| -------- | :------: | --------------------- |
+| `label`  | `string` | Preset button label   |
+| `target` | `number` | Target height in cm   |
 
 ## Styling with card-mod
 
-You can recolor the card on a per-card basis using [card-mod](https://github.com/thomasloven/lovelace-card-mod/). The card's background gradient and connection label use these CSS variables:
+You can recolor the card on a per-card basis using [card-mod][card-mod]. The card's background gradient, height readout, and connection label use these CSS variables:
 
 - `--primary-color` – top of the gradient
 - `--dark-primary-color` – bottom of the gradient
-- `--text-primary-color` – connection text color
+- `--text-primary-color` – height readout and connection status text color
 
-Example
+Example:
 
 ```yaml
-type: custom:megadesk-card
+type: custom:timotion-desk-card
 # ...
 card_mod:
   style: |
@@ -110,41 +121,39 @@ card_mod:
     }
 ```
 
-Result using the colors above
+Result using the colors above:
 
 ![card-mod example](https://github.com/user-attachments/assets/a5b53740-e833-490c-ae26-99bd928d927d)
 
-## Key Differences from Linak Desk Card
-
-This card is specifically designed for Megadesk controllers and differs from the original Linak desk card in several important ways:
-
-- **Absolute Height Sensors**: Uses absolute height values in centimeters directly from the sensor, instead of relative height calculations
-- **Optional Sensors**: Connection and moving sensors are optional, making the card work even with minimal sensor configurations
-- **Default Heights**: Comes with sensible defaults for Megadesk height ranges (58.42cm - 119.38cm)
-- **Simplified Configuration**: No need to calculate relative heights or manage complex sensor dependencies
-
 ## Supported languages
 
-This card supports translations. Please, help to add more translations and improve existing ones. Here's a list of supported languages:
+This card supports translations. Contributions to add more translations are welcome:
 
 - English
 
-## Supported models
+## Supported hardware
 
-- Any desk with Megadesk controller
-- Compatible with [my ESPHome Megadesk companion configuration](https://github.com/D3SOX/megadesk/blob/master/esphome%2Fmegadesk-companion-enhanced.yaml)
+- Standing desks using the TiMOTION TWD1 Bluetooth module / TC15S control box / TDH6PR handset
+- Compatible with [esphome-timotion-desk-controller](https://github.com/kevintong116/esphome-timotion-desk-controller)
+
+## Development
+
+```bash
+yarn install
+yarn run check   # runs typecheck, eslint, vitest, and rollup build
+```
 
 ## References
 
-- Based on [linak-desk-card](https://github.com/IhorSyerkov/linak-desk-card)
-- Designed for [Megadesk Companion](https://github.com/gcormier/megadesk_companion/)
+- ESPHome controller: [esphome-timotion-desk-controller](https://github.com/kevintong116/esphome-timotion-desk-controller)
+- Upstream card: [megadesk-card](https://github.com/D3SOX/megadesk-card)
+- Original inspiration: [linak-desk-card](https://github.com/IhorSyerkov/linak-desk-card)
 
 ## License
 
 MIT ©
 
 [home-assistant]: https://www.home-assistant.io/
-[hacs]: https://hacs.xyz
-[hacs-url]: https://github.com/hacs/integration
-[hacs-image]: https://img.shields.io/badge/hacs-default-orange.svg?style=flat-square
+[marketplace-url]: https://www.home-assistant.io/integrations/marketplace/
+[marketplace-image]: https://img.shields.io/badge/Home%20Assistant-Marketplace-03A9F4.svg?style=flat-square
 [card-mod]: https://github.com/thomasloven/lovelace-card-mod

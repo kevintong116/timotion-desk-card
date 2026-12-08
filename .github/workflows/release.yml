@@ -1,8 +1,16 @@
 name: Release
+
 on:
   push:
     branches:
       - master
+      - main
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
 jobs:
   release:
     name: Prepare release
@@ -12,8 +20,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.x'
-      - name: Build
-        run: yarn install && yarn build
+          cache: 'yarn'
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: Check and build
+        run: yarn run check
       - name: Release
         run: yarn semantic-release
         env:
