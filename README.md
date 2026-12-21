@@ -8,10 +8,13 @@ Forked from [megadesk-card](https://github.com/D3SOX/megadesk-card) by [@D3SOX](
 
 ![timotion-desk-card_preview](https://github.com/user-attachments/assets/9523ef07-121e-478a-bd10-3948bbca4054)
 
-Designed to work with [ESPHome TiMOTION Desk Controller](https://github.com/kevintong116/esphome-timotion-desk-controller).
+Works with both:
+
+- **[ha-timotion-desk](https://github.com/kevintong116/ha-timotion-desk)** — native Home Assistant Bluetooth integration (via Bluetooth adapter or ESPHome Bluetooth proxy), including exact `0.1 cm` preset targeting via `number.*_target_height`
+- **[esphome-timotion-desk-controller](https://github.com/kevintong116/esphome-timotion-desk-controller)** — dedicated ESPHome component
 
 > [!TIP]
-> Check out [esphome-timotion-desk-controller.yaml](https://github.com/kevintong116/esphome-timotion-desk-controller/blob/main/esphome-timotion-desk-controller.yaml) for the matching ESPHome configuration (including current height, dynamic min/max height limits, connection status, and moving status sensors).
+> For exact height preset targeting without 1% `cover.set_cover_position` rounding, pair this card with [ha-timotion-desk](https://github.com/kevintong116/ha-timotion-desk) and set `height_number_entity` to your desk's `number.*_target_height` entity. For the ESPHome setup, see [esphome-timotion-desk-controller.yaml](https://github.com/kevintong116/esphome-timotion-desk-controller/blob/main/esphome-timotion-desk-controller.yaml).
 
 ## Installation
 
@@ -44,6 +47,34 @@ Or add it manually in Home Assistant:
 
 ## Configuration
 
+### Option 1: With `ha-timotion-desk` (Home Assistant Bluetooth integration)
+
+Example configuration using the entity naming from [ha-timotion-desk](https://github.com/kevintong116/ha-timotion-desk) (replace `stand_up_1234` with your desk's entity prefix):
+
+```yaml
+type: custom:timotion-desk-card
+name: Standing Desk
+desk: cover.stand_up_1234
+height_sensor: sensor.stand_up_1234_height
+height_number_entity: number.stand_up_1234_target_height  # Recommended - exact 0.1 cm preset targeting (Protocol 2) / 1 cm (Protocol 1)
+min_height_sensor: sensor.stand_up_1234_minimum_height  # Optional (Protocol 2 desks)
+max_height_sensor: sensor.stand_up_1234_maximum_height  # Optional (Protocol 2 desks)
+connection_sensor: binary_sensor.stand_up_1234_connected  # Optional - only when "Keep connected" is enabled
+moving_sensor: binary_sensor.stand_up_1234_moving  # Optional
+presets:
+  - label: Standing
+    target: 108.5
+  - label: Sitting
+    target: 76.2
+```
+
+> [!NOTE]
+> - Configuring `height_number_entity` (`number.<desk>_target_height`) is recommended with `ha-timotion-desk` so presets drive to exact heights without 1% `cover.set_cover_position` rounding.
+> - Only set `connection_sensor` (`binary_sensor.<desk>_connected`) if **Keep connected** is enabled in `ha-timotion-desk` (the default). If **Keep connected** is disabled (on-demand connections), omit `connection_sensor` so the card stays interactive while idle.
+> - `min_height_sensor` and `max_height_sensor` are provided automatically on Protocol 2 desks. For Protocol 1 desks, set static `min_height` and `max_height` values (for example `65.0`–`130.0`).
+
+### Option 2: With `esphome-timotion-desk-controller` (ESPHome)
+
 Example configuration using the default entity IDs from [esphome-timotion-desk-controller](https://github.com/kevintong116/esphome-timotion-desk-controller/blob/main/esphome-timotion-desk-controller.yaml):
 
 ```yaml
@@ -67,7 +98,7 @@ presets:
 
 ## Features
 
-- **Press-and-Hold Movement**: Press and hold Up/Down (pointer, touch, or keyboard) to move continuously without flooding ESPHome cover commands; releasing immediately sends `stop_cover`
+- **Press-and-Hold Movement**: Press and hold Up/Down (pointer, touch, or keyboard) to move continuously without flooding cover commands; releasing immediately sends `stop_cover`
 - **Stop Control While Moving**: Displays a stop button whenever the desk is moving automatically (such as traveling to a preset) so you can halt motion at any time
 - **Dynamic Height Limits**: Reads live `min_height_sensor` and `max_height_sensor` values from the TiMOTION controller, with configurable static fallbacks
 - **Visual Height Display**: Real-time height readout and animated desk visualization
@@ -133,8 +164,9 @@ This card supports translations. Contributions to add more translations are welc
 
 ## Supported hardware
 
-- Standing desks using the TiMOTION TWD1 Bluetooth module / TC15S control box / TDH6PR handset
-- Compatible with [esphome-timotion-desk-controller](https://github.com/kevintong116/esphome-timotion-desk-controller)
+- Standing desks using the TiMOTION TWD1 Bluetooth module (Protocol 1 & Protocol 2, e.g., TC15S control box / TDH6PR or TDH18P handset)
+- Compatible with [ha-timotion-desk](https://github.com/kevintong116/ha-timotion-desk) (Home Assistant Bluetooth integration)
+- Compatible with [esphome-timotion-desk-controller](https://github.com/kevintong116/esphome-timotion-desk-controller) (ESPHome component)
 
 ## Development
 
@@ -145,6 +177,7 @@ yarn run check   # runs typecheck, eslint, vitest, and rollup build
 
 ## References
 
+- Home Assistant integration: [ha-timotion-desk](https://github.com/kevintong116/ha-timotion-desk)
 - ESPHome controller: [esphome-timotion-desk-controller](https://github.com/kevintong116/esphome-timotion-desk-controller)
 - Upstream card: [megadesk-card](https://github.com/D3SOX/megadesk-card)
 - Original inspiration: [linak-desk-card](https://github.com/IhorSyerkov/linak-desk-card)
